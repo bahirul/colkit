@@ -1,0 +1,77 @@
+# colkit
+
+`colkit` provides small, generic collection helpers for Go.
+
+```go
+import "github.com/bahirul/colkit"
+```
+
+## Lookup helpers
+
+| Function | Short description | Example | Use when |
+| --- | --- | --- | --- |
+| `IndexBy` | Index items by a selected key | `usersByID := colkit.IndexBy(users, func(u User) int { return u.ID })` | Repeated access to one item by ID or another unique key |
+| `GroupBy` | Group items by a selected key | `usersByTeam := colkit.GroupBy(users, func(u User) string { return u.Team })` | Multiple items can belong to the same category |
+| `CreateLookup` | Build a set for membership checks | `allowed := colkit.CreateLookup([]string{"read", "write"})` | Repeated membership checks for comparable values |
+| `FrequencyMap` | Count occurrences of values | `counts := colkit.FrequencyMap([]string{"go", "go", "rust"})` | Counting repeated comparable values |
+
+Each helper builds its map in expected O(n) time. Subsequent map lookups are expected O(1). See [Detailed lookup use cases](docs/lookup.md) for complete examples and selection guidance.
+
+## Set helpers
+
+| Function | Short description | Example | Use when |
+| --- | --- | --- | --- |
+| `Unique` | Remove duplicate values | `unique := colkit.Unique([]int{2, 1, 2})` | Distinct values are needed in first-seen order |
+| `Intersection` | Find values shared by two slices | `shared := colkit.Intersection(left, right)` | Finding the distinct overlap between two collections |
+| `Difference` | Find left-side values missing from the right | `missing := colkit.Difference(left, right)` | Finding distinct values in one collection but not another |
+
+Set helpers preserve first-seen order and use distinct-value semantics. See [Detailed set use cases](docs/set.md) for examples and edge cases.
+
+## Search helpers
+
+| Function | Short description | Example | Use when |
+| --- | --- | --- | --- |
+| `BinarySearch` | Search an ascending sorted slice | `index, found := colkit.BinarySearch(items, target)` | Fast lookup or insertion-point discovery in sorted ordered values |
+
+Binary search runs in O(log n) time and returns the first matching index or the target's insertion index. See [Detailed search use cases](docs/search.md) for preconditions and examples.
+
+## Join helpers
+
+| Function | Short description | Example | Use when |
+| --- | --- | --- | --- |
+| `JoinBy` | Inner-join two slices by selected keys | `joined := colkit.JoinBy(left, right, leftKey, rightKey, merge)` | Combining matching records without nested full-slice scans |
+
+Join results preserve left-input order and right-input order within each matching key. See [Detailed join use cases](docs/join.md) for cardinality and complexity guidance.
+
+## Prefix-sum helpers
+
+| Function | Short description | Example | Use when |
+| --- | --- | --- | --- |
+| `PrefixSum` | Build a leading-zero cumulative total table | `prefix := colkit.PrefixSum(values)` | Repeated range totals are needed for numeric slices |
+| `RangeSum` | Read a half-open range total | `total, err := colkit.RangeSum(prefix, start, end)` | Constant-time totals are needed after prefix construction |
+
+Prefix construction takes O(n), while valid range queries take O(1). See [Detailed prefix-sum use cases](docs/prefix-sum.md) for range rules and numeric caveats.
+
+## Memoization helpers
+
+| Function | Short description | Example | Use when |
+| --- | --- | --- | --- |
+| `Memoize` | Cache successful function results by key | `cached := colkit.Memoize(expensive)` | Deterministic computations repeat for comparable keys |
+
+Memoization is concurrency-safe and shares an in-flight computation between equal keys. See [Detailed memoization use cases](docs/memoize.md) for panic, memory, and concurrency behavior.
+
+## Cache helpers
+
+| Type | Short description | Example | Use when |
+| --- | --- | --- | --- |
+| `LRUCache` | Store a bounded set of recently used values | `cache := colkit.NewLRUCache[string, Item](100)` | Expected O(1) bounded caching and eviction are needed |
+
+Successful reads and updates affect eviction recency. See [Detailed LRU cache use cases](docs/lru-cache.md) for capacity, zero-value, and concurrency behavior.
+
+## Queue helpers
+
+| Type | Short description | Example | Use when |
+| --- | --- | --- | --- |
+| `PriorityQueue` | Retrieve values by stable min or max priority | `queue := colkit.NewPriorityQueue(compare, colkit.MinPriority)` | Repeated priority-ordered insertion and removal are needed |
+
+Equal-priority values retain insertion order. See [Detailed priority queue use cases](docs/priority-queue.md) for comparator and empty-queue behavior.
