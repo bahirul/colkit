@@ -18,6 +18,23 @@ Generic collection algorithms and data structures for Go.
 go get github.com/bahirul/colkit
 ```
 
+## Quick example
+
+Index a slice by ID for fast repeated lookups:
+
+```go
+users := []User{
+	{ID: 1, Name: "Alice"},
+	{ID: 2, Name: "Bob"},
+}
+
+usersByID := colkit.IndexBy(users, func(user User) int {
+	return user.ID
+})
+
+user := usersByID[2] // User{ID: 2, Name: "Bob"}
+```
+
 ## Lookup helpers
 
 | Function | Short description | Example | Use when |
@@ -46,6 +63,14 @@ Set helpers preserve first-seen order and use distinct-value semantics. See [Det
 | `BinarySearch` | Search an ascending sorted slice | `index, found := colkit.BinarySearch(items, target)` | Fast lookup or insertion-point discovery in sorted ordered values |
 
 Binary search runs in O(log n) time and returns the first matching index or the target's insertion index. See [Detailed search use cases](docs/search.md) for preconditions and examples.
+
+## Bit sets
+
+| Type | Short description | Example | Use when |
+| --- | --- | --- | --- |
+| `BitSet` | Store integer-indexed flags in individual bits | `flags.Set(42); enabled := flags.Has(42)` | Dense numeric flags need compact storage and fast access |
+
+Bit sets grow dynamically and support zero-value use. See [Detailed BitSet use cases](docs/bit-set.md) for index rules, capacity, complexity, and concurrency behavior.
 
 ## Join helpers
 
@@ -84,9 +109,19 @@ Successful reads and updates affect eviction recency. See [Detailed LRU cache us
 
 | Type | Short description | Example | Use when |
 | --- | --- | --- | --- |
+| `Deque` | Insert and remove values at both ends | `deque := colkit.NewDeque[Task]()` | A growable queue or stack needs constant-time access at both ends |
 | `PriorityQueue` | Retrieve values by stable min or max priority | `queue := colkit.NewPriorityQueue(compare, colkit.MinPriority)` | Repeated priority-ordered insertion and removal are needed |
+| `RingBuffer` | Retain a fixed-size FIFO window | `buffer := colkit.NewRingBuffer[Event](100)` | New values should overwrite the oldest values at a fixed capacity |
 
-Equal-priority values retain insertion order. See [Detailed priority queue use cases](docs/priority-queue.md) for comparator and empty-queue behavior.
+Deques grow as needed, equal-priority queue values retain insertion order, and ring buffers overwrite their oldest value when full. See [Detailed deque use cases](docs/deque.md), [priority queue use cases](docs/priority-queue.md), and [ring buffer use cases](docs/ring-buffer.md).
+
+## Selection helpers
+
+| Type | Short description | Example | Use when |
+| --- | --- | --- | --- |
+| `TopK` | Incrementally retain the K least or greatest values | `top := colkit.NewTopK(10, compare, colkit.MaxPriority)` | Large or live datasets need bounded ranked selection |
+
+Top-K ingestion retains O(K) values and takes O(log K) time per addition. See [Detailed Top-K use cases](docs/top-k.md) for ordering, stable ties, and snapshot behavior.
 
 ## License
 
