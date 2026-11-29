@@ -24,15 +24,15 @@ func TestMemoizeWaitersShareInFlightSuccess(t *testing.T) {
 	results := make(chan int, waiters+1)
 	go func() { results <- memoized(4) }()
 	<-started
-	for range waiters {
+	for waiter := 0; waiter < waiters; waiter++ {
 		go func() { results <- memoized(4) }()
 	}
-	for range waiters {
+	for waiter := 0; waiter < waiters; waiter++ {
 		<-joined
 	}
 	close(release)
 
-	for range waiters + 1 {
+	for result := 0; result < waiters+1; result++ {
 		if got := <-results; got != 8 {
 			t.Fatalf("memoized result = %d, want 8", got)
 		}
@@ -70,15 +70,15 @@ func TestMemoizeWaitersShareInFlightPanic(t *testing.T) {
 	}
 	go invoke()
 	<-started
-	for range waiters {
+	for waiter := 0; waiter < waiters; waiter++ {
 		go invoke()
 	}
-	for range waiters {
+	for waiter := 0; waiter < waiters; waiter++ {
 		<-joined
 	}
 	close(release)
 
-	for range waiters + 1 {
+	for result := 0; result < waiters+1; result++ {
 		if got := <-panics; got != panicValue {
 			t.Fatalf("panic value = %#v, want %#v", got, panicValue)
 		}

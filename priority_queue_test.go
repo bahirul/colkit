@@ -72,7 +72,7 @@ func TestPriorityQueuePeekDoesNotMutate(t *testing.T) {
 	queue.Push(2)
 	queue.Push(1)
 
-	for range 2 {
+	for attempt := 0; attempt < 2; attempt++ {
 		value, ok := queue.Peek()
 		if !ok || value != 1 {
 			t.Fatalf("Peek() = (%d, %t), want (1, true)", value, ok)
@@ -155,7 +155,7 @@ func TestPriorityQueueMixedOperationsMatchStableModel(t *testing.T) {
 	}, colkit.MinPriority)
 	var model []item
 
-	for step := range 500 {
+	for step := 0; step < 500; step++ {
 		if len(model) == 0 || step%3 != 0 {
 			value := item{id: step, priority: (step*17 + 5) % 11}
 			queue.Push(value)

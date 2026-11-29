@@ -131,7 +131,7 @@ func TestMemoizeSingleFlightSuccess(t *testing.T) {
 	go func() { results <- memoized(4) }()
 	awaitSignal(t, started, "initial computation")
 
-	for range callers - 1 {
+	for caller := 0; caller < callers-1; caller++ {
 		ready := make(chan struct{})
 		go func() {
 			close(ready)
@@ -142,7 +142,7 @@ func TestMemoizeSingleFlightSuccess(t *testing.T) {
 	}
 	close(release)
 
-	for range callers {
+	for caller := 0; caller < callers; caller++ {
 		if got := awaitValue(t, results, "memoized result"); got != 8 {
 			t.Fatalf("memoized result = %d, want 8", got)
 		}
@@ -180,7 +180,7 @@ func TestMemoizeSharesOverlappingPanic(t *testing.T) {
 	go invoke()
 	awaitSignal(t, started, "initial computation")
 
-	for range callers - 1 {
+	for caller := 0; caller < callers-1; caller++ {
 		ready := make(chan struct{})
 		go func() {
 			close(ready)
@@ -191,7 +191,7 @@ func TestMemoizeSharesOverlappingPanic(t *testing.T) {
 	}
 	close(release)
 
-	for range callers {
+	for caller := 0; caller < callers; caller++ {
 		if got := awaitValue(t, panics, "panic result"); got != panicValue {
 			t.Fatalf("panic value = %#v, want %#v", got, panicValue)
 		}
