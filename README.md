@@ -46,6 +46,17 @@ user := usersByID[2] // User{ID: 2, Name: "Bob"}
 
 Each helper builds its map in expected O(n) time. Subsequent map lookups are expected O(1). See [Detailed lookup use cases](docs/lookup.md) for complete examples and selection guidance.
 
+## Transformation helpers
+
+| Function | Short description | Example | Use when |
+| --- | --- | --- | --- |
+| `Map` | Transform each item | `names := colkit.Map(users, func(u User) string { return u.Name })` | Every input item produces one output value |
+| `Filter` | Keep matching items | `adults := colkit.Filter(users, func(u User) bool { return u.Age >= 18 })` | Only items satisfying a condition are needed |
+| `Partition` | Split items into matching and non-matching slices | `adults, minors := colkit.Partition(users, func(u User) bool { return u.Age >= 18 })` | Both sides of a condition are needed |
+| `MapBy` | Build selected keys and values | `names := colkit.MapBy(users, func(u User) int { return u.ID }, func(u User) string { return u.Name })` | A lookup needs values projected from each item |
+
+Transformation helpers preserve input order in slice results and run in O(n) time with constant-time callbacks. `MapBy` uses the last value when keys repeat.
+
 ## Set helpers
 
 | Function | Short description | Example | Use when |

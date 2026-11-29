@@ -74,6 +74,73 @@ func TestGroupBy(t *testing.T) {
 	}
 }
 
+func TestMapBy(t *testing.T) {
+	items := []product{
+		{ID: 1, Name: "first"},
+		{ID: 2, Name: "second"},
+		{ID: 1, Name: "replacement"},
+	}
+	original := append([]product(nil), items...)
+
+	var calls []string
+	mapped := colkit.MapBy(
+		items,
+		func(item product) int {
+			calls = append(calls, "key:"+item.Name)
+			return item.ID
+		},
+		func(item product) string {
+			calls = append(calls, "value:"+item.Name)
+			return item.Name
+		},
+	)
+
+	want := map[int]string{1: "replacement", 2: "second"}
+	if !reflect.DeepEqual(mapped, want) {
+		t.Fatalf("MapBy() = %#v, want %#v", mapped, want)
+	}
+	wantCalls := []string{
+		"key:first", "value:first",
+		"key:second", "value:second",
+		"key:replacement", "value:replacement",
+	}
+	if !reflect.DeepEqual(calls, wantCalls) {
+		t.Fatalf("selector calls = %v, want %v", calls, wantCalls)
+	}
+	if !reflect.DeepEqual(items, original) {
+		t.Fatalf("MapBy() modified input: got %#v, want %#v", items, original)
+	}
+}
+
+func TestMapBySupportsZeroValues(t *testing.T) {
+	mapped := colkit.MapBy(
+		[]int{1},
+		func(int) int { return 0 },
+		func(int) string { return "" },
+	)
+
+	value, exists := mapped[0]
+	if !exists || value != "" {
+		t.Fatalf("MapBy() zero entry = %q, %t, want empty string, true", value, exists)
+	}
+}
+
+func TestMapByCallbackPanicPropagates(t *testing.T) {
+	panicValue := &struct{ message string }{message: "value panic"}
+
+	defer func() {
+		if recovered := recover(); recovered != panicValue {
+			t.Fatalf("recovered panic = %#v, want %#v", recovered, panicValue)
+		}
+	}()
+
+	colkit.MapBy(
+		[]int{1},
+		func(item int) int { return item },
+		func(int) int { panic(panicValue) },
+	)
+}
+
 func TestCreateLookup(t *testing.T) {
 	items := []string{"go", "rust", "go"}
 	original := append([]string(nil), items...)
@@ -123,6 +190,8 @@ func TestLookupBuildersReturnWritableMapsForEmptyInput(t *testing.T) {
 	indexed[1] = 1
 	groups := colkit.GroupBy([]int{}, selector)
 	groups[1] = []int{1}
+	mapped := colkit.MapBy([]int(nil), selector, selector)
+	mapped[1] = 1
 	lookup := colkit.CreateLookup([]int(nil))
 	lookup[1] = struct{}{}
 	frequencies := colkit.FrequencyMap([]int{})
@@ -131,7 +200,7 @@ func TestLookupBuildersReturnWritableMapsForEmptyInput(t *testing.T) {
 	if selectorCalls != 0 {
 		t.Fatalf("empty input selector calls = %d, want 0", selectorCalls)
 	}
-	if indexed == nil || groups == nil || lookup == nil || frequencies == nil {
+	if indexed == nil || groups == nil || mapped == nil || lookup == nil || frequencies == nil {
 		t.Fatal("an empty-input builder returned a nil map")
 	}
 }
