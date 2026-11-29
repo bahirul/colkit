@@ -1,9 +1,21 @@
 # colkit
 
-`colkit` provides small, generic collection helpers for Go.
+[![Tests](https://github.com/bahirul/colkit/actions/workflows/test.yml/badge.svg)](https://github.com/bahirul/colkit/actions/workflows/test.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/bahirul/colkit.svg)](https://pkg.go.dev/github.com/bahirul/colkit)
 
-```go
-import "github.com/bahirul/colkit"
+Generic collection algorithms and data structures for Go.
+
+## Why use colkit?
+
+- **Type-safe generics:** work with your own Go types without reflection or type assertions.
+- **Predictable behavior:** documented ordering, duplicate handling, concurrency guarantees, and complexity.
+- **Focused toolkit:** use common helpers, memoization, caching, and priority queues through small APIs.
+- **Lightweight:** rely only on the Go standard library.
+
+## Installation
+
+```sh
+go get github.com/bahirul/colkit
 ```
 
 ## Lookup helpers
