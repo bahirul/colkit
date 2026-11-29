@@ -75,3 +75,7 @@ Successful reads and updates affect eviction recency. See [Detailed LRU cache us
 | `PriorityQueue` | Retrieve values by stable min or max priority | `queue := colkit.NewPriorityQueue(compare, colkit.MinPriority)` | Repeated priority-ordered insertion and removal are needed |
 
 Equal-priority values retain insertion order. See [Detailed priority queue use cases](docs/priority-queue.md) for comparator and empty-queue behavior.
+
+## License
+
+colkit is available under the [MIT License](LICENSE).
