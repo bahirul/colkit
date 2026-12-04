@@ -44,7 +44,8 @@ user := usersByID[2] // User{ID: 2, Name: "Bob"}
 | `CreateLookup` | Build a set for membership checks | `allowed := colkit.CreateLookup([]string{"read", "write"})` | Repeated membership checks for comparable values |
 | `FrequencyMap` | Count occurrences of values | `counts := colkit.FrequencyMap([]string{"go", "go", "rust"})` | Counting repeated comparable values |
 
-Each helper builds its map in expected O(n) time. Subsequent map lookups are expected O(1). See [Detailed lookup use cases](docs/lookup.md) for complete examples and selection guidance.
+Each helper builds its map in expected O(n) time. Subsequent map lookups are expected O(1).
+See [Detailed lookup use cases](docs/lookup.md) for complete examples and selection guidance.
 
 ## Transformation helpers
 
@@ -65,7 +66,8 @@ Transformation helpers preserve input order in slice results and run in O(n) tim
 | `Intersection` | Find values shared by two slices | `shared := colkit.Intersection(left, right)` | Finding the distinct overlap between two collections |
 | `Difference` | Find left-side values missing from the right | `missing := colkit.Difference(left, right)` | Finding distinct values in one collection but not another |
 
-Set helpers preserve first-seen order and use distinct-value semantics. See [Detailed set use cases](docs/set.md) for examples and edge cases.
+Set helpers preserve first-seen order and use distinct-value semantics.
+See [Detailed set use cases](docs/set.md) for examples and edge cases.
 
 ## Search helpers
 
@@ -73,7 +75,8 @@ Set helpers preserve first-seen order and use distinct-value semantics. See [Det
 | --- | --- | --- | --- |
 | `BinarySearch` | Search an ascending sorted slice | `index, found := colkit.BinarySearch(items, target)` | Fast lookup or insertion-point discovery in sorted ordered values |
 
-Binary search runs in O(log n) time and returns the first matching index or the target's insertion index. See [Detailed search use cases](docs/search.md) for preconditions and examples.
+Binary search runs in O(log n) time and returns the first matching index or the target's insertion index.
+See [Detailed search use cases](docs/search.md) for preconditions and examples.
 
 ## Bit sets
 
@@ -81,7 +84,8 @@ Binary search runs in O(log n) time and returns the first matching index or the 
 | --- | --- | --- | --- |
 | `BitSet` | Store integer-indexed flags in individual bits | `flags.Set(42); enabled := flags.Has(42)` | Dense numeric flags need compact storage and fast access |
 
-Bit sets grow dynamically and support zero-value use. See [Detailed BitSet use cases](docs/bit-set.md) for index rules, capacity, complexity, and concurrency behavior.
+Bit sets grow dynamically and support zero-value use.
+See [Detailed BitSet use cases](docs/bit-set.md) for index rules, capacity, complexity, and concurrency behavior.
 
 ## Join helpers
 
@@ -89,7 +93,8 @@ Bit sets grow dynamically and support zero-value use. See [Detailed BitSet use c
 | --- | --- | --- | --- |
 | `JoinBy` | Inner-join two slices by selected keys | `joined := colkit.JoinBy(left, right, leftKey, rightKey, merge)` | Combining matching records without nested full-slice scans |
 
-Join results preserve left-input order and right-input order within each matching key. See [Detailed join use cases](docs/join.md) for cardinality and complexity guidance.
+Join results preserve left-input order and right-input order within each matching key.
+See [Detailed join use cases](docs/join.md) for cardinality and complexity guidance.
 
 ## Prefix-sum helpers
 
@@ -98,7 +103,8 @@ Join results preserve left-input order and right-input order within each matchin
 | `PrefixSum` | Build a leading-zero cumulative total table | `prefix := colkit.PrefixSum(values)` | Repeated range totals are needed for numeric slices |
 | `RangeSum` | Read a half-open range total | `total, err := colkit.RangeSum(prefix, start, end)` | Constant-time totals are needed after prefix construction |
 
-Prefix construction takes O(n), while valid range queries take O(1). See [Detailed prefix-sum use cases](docs/prefix-sum.md) for range rules and numeric caveats.
+Prefix construction takes O(n), while valid range queries take O(1).
+See [Detailed prefix-sum use cases](docs/prefix-sum.md) for range rules and numeric caveats.
 
 ## Memoization helpers
 
@@ -106,7 +112,8 @@ Prefix construction takes O(n), while valid range queries take O(1). See [Detail
 | --- | --- | --- | --- |
 | `Memoize` | Cache successful function results by key | `cached := colkit.Memoize(expensive)` | Deterministic computations repeat for comparable keys |
 
-Memoization is concurrency-safe and shares an in-flight computation between equal keys. See [Detailed memoization use cases](docs/memoize.md) for panic, memory, and concurrency behavior.
+Memoization is concurrency-safe and shares an in-flight computation between equal keys.
+See [Detailed memoization use cases](docs/memoize.md) for panic, memory, and concurrency behavior.
 
 ## Cache helpers
 
@@ -114,7 +121,8 @@ Memoization is concurrency-safe and shares an in-flight computation between equa
 | --- | --- | --- | --- |
 | `LRUCache` | Store a bounded set of recently used values | `cache := colkit.NewLRUCache[string, Item](100)` | Expected O(1) bounded caching and eviction are needed |
 
-Successful reads and updates affect eviction recency. See [Detailed LRU cache use cases](docs/lru-cache.md) for capacity, zero-value, and concurrency behavior.
+Successful reads and updates affect eviction recency.
+See [Detailed LRU cache use cases](docs/lru-cache.md) for capacity, zero-value, and concurrency behavior.
 
 ## Queue helpers
 
@@ -124,7 +132,8 @@ Successful reads and updates affect eviction recency. See [Detailed LRU cache us
 | `PriorityQueue` | Retrieve values by stable min or max priority | `queue := colkit.NewPriorityQueue(compare, colkit.MinPriority)` | Repeated priority-ordered insertion and removal are needed |
 | `RingBuffer` | Retain a fixed-size FIFO window | `buffer := colkit.NewRingBuffer[Event](100)` | New values should overwrite the oldest values at a fixed capacity |
 
-Deques grow as needed, equal-priority queue values retain insertion order, and ring buffers overwrite their oldest value when full. See [Detailed deque use cases](docs/deque.md), [priority queue use cases](docs/priority-queue.md), and [ring buffer use cases](docs/ring-buffer.md).
+Deques grow as needed, equal-priority queue values retain insertion order, and ring buffers overwrite their oldest value when full.
+See [Detailed deque use cases](docs/deque.md), [priority queue use cases](docs/priority-queue.md), and [ring buffer use cases](docs/ring-buffer.md).
 
 ## Selection helpers
 
@@ -132,7 +141,8 @@ Deques grow as needed, equal-priority queue values retain insertion order, and r
 | --- | --- | --- | --- |
 | `TopK` | Incrementally retain the K least or greatest values | `top := colkit.NewTopK(10, compare, colkit.MaxPriority)` | Large or live datasets need bounded ranked selection |
 
-Top-K ingestion retains O(K) values and takes O(log K) time per addition. See [Detailed Top-K use cases](docs/top-k.md) for ordering, stable ties, and snapshot behavior.
+Top-K ingestion retains O(K) values and takes O(log K) time per addition.
+See [Detailed Top-K use cases](docs/top-k.md) for ordering, stable ties, and snapshot behavior.
 
 ## License
 
